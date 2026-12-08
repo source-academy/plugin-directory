@@ -1,68 +1,26 @@
 # Source Academy Plugin Directory
 
-This repository acts as a directory for Conductor plugins officially supported
-by Source Academy.
+**This repository has moved.** The plugin directory is now part of
+[`language-directory`](https://github.com/source-academy/language-directory), because the two refer to each
+other (an evaluator of a language names a plugin by its id) and are used together. This repository is
+archived: it no longer changes.
 
-## Using this directory
+## What to change
 
-### As a static asset
+| Before | Now |
+| --- | --- |
+| `import { plugins } from 'plugin-directory'` | `import { plugins } from 'language-directory/dist/plugins.js'` |
+| `plugin-directory/dist/util` (`generatePluginMap`) | `language-directory/dist/util` |
+| `plugin-directory/dist/types` | `language-directory/dist/types` |
+| `https://source-academy.github.io/plugin-directory/directory.json` | `https://source-academy.github.io/language-directory/plugins.json` |
+| a dependency on this repository at tag `0.0.6` | a dependency on `language-directory` at tag `0.1.0` or later |
 
-You may import the `plugins` array directly after installing this repository
-(as `import { plugins } from 'plugin-directory'`). This will cause the array
-to be bundled together at build time.
+To add or change a plugin, edit `src/plugins.ts` and `src/plugins/` in `language-directory`; its test checks
+that every plugin that an evaluator names exists.
 
-Caution: when including this repository as a dependency in your `package.json`,
-**be sure to specify a specific commit hash or tag**.
-Failure to do this may cause problems with CI/CD due to lockfile issues when this
-directory is updated.
+The files that this repository published on GitHub Pages (`directory.json`, `index.js`) stay where they
+are, as they were at the last deployment, but they no longer change. The frontend does not read them: its
+`directory.plugin.url` defaults to the directory that the
+[`plugins`](https://github.com/source-academy/plugins) repository publishes.
 
-### Retrieved dynamically
-
-The `plugins` array is available dynamically at
-[`https://source-academy.github.io/plugin-directory/directory.json`](https://source-academy.github.io/plugin-directory/directory.json).
-
-In this case, you probably do not want to bundle the array at build time. You may
-bundle only the utility functions by importing from `'plugin-directory/dist/util'` instead.
-
-You can reconstruct the `pluginMap` using the `generatePluginMap` utility function.
-
-### A hybrid approach
-
-You may import the `plugins` array from the dynamically updated file at
-[`https://source-academy.github.io/plugin-directory/index.js`](https://source-academy.github.io/plugin-directory/index.js).
-
-Marking this file as an external dependency in your build tool will cause it to
-be imported at run time. You may also wish to map this file to a local copy
-for development builds.
-
-## Plugin definitions
-
-Plugin definitions should follow the `IPluginDefinition` interface.
-
-Plugins consist of an ID, a name, an optional description, an optional `tab`, and a record
-mapping execution environment to a URL to the plugin's entrypoint file.
-
-A plugin that contributes a side-content tab says so in `tab` (its id, label and icon, and whether
-it hides the host's REPL or keeps the side content from being resized), so that a host can show a
-placeholder for the tab, and know how it behaves, before the plugin is loaded. What the plugin
-registers when it loads (`ITabService.registerTab` of `@sourceacademy/common-tabs`) should agree
-with it.
-
-To add a new plugin to the plugins directory, define your plugin according to
-the interface, and add the definition to the `plugins` array in `src/plugins.ts`.
-
-For plugins meant to use Conductor's Module API, create an entry for
-`PluginType.MODULE`, and do not create one for `PluginType.RUNNER`.
-
-For plugins meant to use the Source Academy Frontend's API, create an entry for
-`PluginType.WEB`.
-
-## Local testing
-
-Building needs Node 24 (the version in `.node-version`; see the [Node.js version](https://docs.sourceacademy.org/developer/node-version) page).
-
-You may test any changes (e.g. adding your new language) locally by running `yarn start`.
-This starts a development server and compiles the directory in watch mode (recompiling on any changes).
-
-The directory will be available at [`http://localhost:8126/directory.json`](http://localhost:8126/directory.json).
-On the Source Academy frontend, set the feature flag `directory.plugin.url` to point to this location.
+The history of this repository, and its Apache License 2.0, are unchanged.
